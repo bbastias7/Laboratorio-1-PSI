@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from psi_lab.lab1.dft import dft, idft
+from psi_lab.lab1.dft import dft, dft2d, idft, idft2d
 
 
 @pytest.fixture(
@@ -66,5 +66,60 @@ def test_dft_cumple_la_identidad_de_parseval(senal):
     ],
 )
 def test_transformadas_rechazan_entradas_invalidas(transformada, entrada, error):
+    with pytest.raises(error):
+        transformada(entrada)
+
+
+@pytest.fixture(
+    params=[
+        pytest.param([[1, 2], [-3, 4]], id="cuadrada-real"),
+        pytest.param([[1, -2], [3, 0], [4, -5]], id="rectangular-real"),
+        pytest.param([[1 + 2j, -3j, 4], [-2, 1j, 3 - 1j]], id="rectangular-compleja"),
+        pytest.param([[1, -2, 3]], id="una-fila"),
+        pytest.param([[1j], [2 - 1j], [3]], id="una-columna"),
+        pytest.param([[2 - 3j]], id="un-elemento"),
+    ],
+)
+def matriz(request):
+    return np.asarray(request.param)
+
+
+def test_dft2d_coincide_con_fft2(matriz):
+    F = dft2d(matriz)
+
+    assert isinstance(F, np.ndarray)
+    assert np.iscomplexobj(F)
+    assert F.shape == matriz.shape
+    np.testing.assert_allclose(F, np.fft.fft2(matriz), rtol=1e-12, atol=1e-12)
+
+
+def test_idft2d_coincide_con_ifft2(matriz):
+    imagen = idft2d(matriz)
+
+    assert isinstance(imagen, np.ndarray)
+    assert np.iscomplexobj(imagen)
+    assert imagen.shape == matriz.shape
+    np.testing.assert_allclose(imagen, np.fft.ifft2(matriz), rtol=1e-12, atol=1e-12)
+
+
+def test_idft2d_reconstruye_la_matriz(matriz):
+    np.testing.assert_allclose(idft2d(dft2d(matriz)), matriz, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("transformada", [dft2d, idft2d])
+@pytest.mark.parametrize(
+    ("entrada", "error"),
+    [
+        pytest.param(2, ValueError, id="escalar"),
+        pytest.param([1, 2], ValueError, id="vector"),
+        pytest.param([[[1, 2]]], ValueError, id="tridimensional"),
+        pytest.param(np.empty((0, 2)), ValueError, id="sin-filas"),
+        pytest.param(np.empty((2, 0)), ValueError, id="sin-columnas"),
+        pytest.param([["1", "2"]], TypeError, id="texto"),
+        pytest.param([[np.nan]], ValueError, id="nan"),
+        pytest.param([[complex(1, np.inf)]], ValueError, id="infinito"),
+    ],
+)
+def test_transformadas_2d_rechazan_entradas_invalidas(transformada, entrada, error):
     with pytest.raises(error):
         transformada(entrada)

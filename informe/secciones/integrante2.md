@@ -42,7 +42,7 @@ Los tipos pasaaltos y rechazabanda exigen N impar: con N par la simetría implic
 
 ### 2.2 Tipos de filtro (Tarea 4.1)
 
-Con fs = 1000 Hz, fc = 100 Hz, banda 150–300 Hz, N = 101 y ventana de Hamming (`t4_tipos.png`), se eligió N = 101 porque el ancho de transición de Hamming, ≈ 3.3·fs/N = 32.7 Hz, es una fracción pequeña de la banda de 150 Hz y de la distancia entre fc y los bordes, de modo que las bandas de paso y de rechazo quedan bien separadas. Las pruebas verifican banda de paso dentro de 1 ± 0.01 y rechazo inferior a −40 dB a una distancia de 3.3·fs/N de los bordes. En el rechazabanda la profundidad en el centro es el rizado del pasabanda (≈ 10⁻³); la prueba usa N = 201 para dejar margen.
+Con fs = 1000 Hz, fc = 100 Hz, banda 150–300 Hz, N = 101 y ventana de Hamming (`t4_tipos.png`), se eligió N = 101 porque el ancho de transición de Hamming, ≈ 3.3·fs/N = 32.7 Hz, es una fracción pequeña de la banda de 150 Hz y de la distancia entre fc y los bordes, de modo que las bandas de paso y de rechazo quedan bien separadas. Las pruebas verifican banda de paso dentro de 1 ± 0.01 y rechazo inferior a −40 dB a una distancia de 3.3·fs/N de los bordes. En el rechazabanda la profundidad en el centro es el rizado de la banda de paso del pasabanda: |H(225 Hz)| ≈ 4·10⁻⁴ (−68 dB) con N = 101 y ≈ 1.2·10⁻³ (−58 dB) con N = 201, en ambos casos bajo −40 dB; la prueba unitaria usa N = 201.
 
 ### 2.3 Efecto de la ventana y de N (Tarea 4.2)
 

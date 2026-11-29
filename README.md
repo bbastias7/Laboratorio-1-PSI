@@ -1,0 +1,104 @@
+# Laboratorio 1 · Procesamiento de Señales e Imágenes
+
+Implementación del Laboratorio 1 (opción C, imágenes): muestreo, DFT, convolución, filtros FIR por ventana y un caso aplicado sobre imágenes. La parte común usa únicamente NumPy; `np.fft` y `scipy.signal` aparecen solo en las pruebas como referencia.
+
+## Estructura
+
+```
+src/psi_lab/lab1/
+  muestreo.py                          Tarea 1: muestreo y aliasing
+  dft.py                               Tarea 2: DFT/IDFT 1D y 2D por definición
+  convolucion.py                       Tarea 3: convolución directa y por FFT radix-2
+  filtros.py                           Tarea 4: filtros FIR por ventana
+  experimentos_convolucion_filtros.py  Figuras y tablas de las Tareas 3 y 4
+  reproducir.py                        Ejecuta todos los experimentos
+tests/lab1/unit/                       Pruebas unitarias
+tests/lab1/integration/                Pruebas de humo de los experimentos
+informe/secciones/                     Secciones del informe por integrante
+Dockerfile, compose.yaml               Entorno reproducible
+.github/workflows/ci.yml               Integración continua
+```
+
+Los datos (`data/`) y los resultados (`out/`) no se versionan.
+
+## Instalación local
+
+Requiere Python 3.11 o superior.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[test]'
+pytest
+```
+
+Para generar figuras y tablas:
+
+```bash
+python -m psi_lab.lab1.reproducir --salida out
+```
+
+## Docker
+
+```bash
+docker compose run --rm tests   # ejecuta pytest en el contenedor
+docker compose run --rm lab1    # genera figuras y tablas en ./out
+```
+
+El servicio `lab1` monta `./out` y `./data` dentro del contenedor.
+
+## Flujo de trabajo con git
+
+- Cada integrante trabaja en su propia rama (`integrante-N-descripcion`) a partir de `main`.
+- Los cambios se integran a `main` mediante pull request; la integración continua (`pytest` en Python 3.11 y 3.12, y las pruebas dentro de Docker) debe estar en verde.
+- Commits convencionales (`feat(...)`, `fix(...)`, `docs(...)`, `ci: ...`).
+- La entrega se marca con la etiqueta `lab1` sobre `main`.
+
+## Interfaz
+
+Todas las funciones validan sus entradas: vectores unidimensionales no vacíos, numéricos y finitos (`ValueError` o `TypeError` en caso contrario). Las frecuencias se expresan en Hz y los tiempos en segundos.
+
+### `psi_lab.lab1.muestreo`
+
+| Función | Argumentos | Resultado |
+|---|---|---|
+| `muestrear(fun, fs, duracion)` | `fun`: función invocable que recibe el arreglo de tiempos; `fs` > 0 (Hz); `duracion` > 0 (s) | `(t, x)`: instantes `n / fs` y valores; longitud `round(fs * duracion)` |
+| `frecuencia_alias(f, fs)` | `f`: frecuencia original (Hz); `fs` > 0 (Hz) | frecuencia aparente en `[0, fs / 2]` |
+
+### `psi_lab.lab1.dft`
+
+| Función | Argumentos | Resultado |
+|---|---|---|
+| `dft(x)` | vector de N muestras | N coeficientes complejos, `k = 0..N-1` |
+| `idft(X)` | vector de N coeficientes | N muestras complejas (normalización 1/N) |
+| `dft2d(imagen)` | matriz no vacía | matriz compleja de igual forma, frecuencia cero en `[0, 0]` |
+| `idft2d(F)` | matriz de coeficientes | matriz compleja de igual forma |
+
+### `psi_lab.lab1.convolucion`
+
+| Función | Argumentos | Resultado |
+|---|---|---|
+| `convolucion_directa(x, h)` | `x`: N muestras; `h`: M coeficientes | convolución lineal de longitud `N + M - 1`, por definición, costo O(N·M) |
+| `convolucion_fft(x, h, rellenar=True)` | igual; `rellenar` opcional | con `rellenar=True`, la misma convolución lineal mediante el teorema de convolución (relleno con ceros a la potencia de dos >= `N + M - 1`). Con `rellenar=False`, convolución circular de longitud `max(N, M)` (sin relleno), para comparar con la lineal |
+| `fft_radix2(x)` | vector de N muestras | DFT por FFT radix-2 propia (potencias de dos); para otras longitudes usa `dft` |
+| `ifft_radix2(X)` | vector de N coeficientes | DFT inversa |
+
+El resultado es real si `x` y `h` son reales, y complejo en otro caso.
+
+### `psi_lab.lab1.filtros`
+
+| Función | Argumentos | Resultado |
+|---|---|---|
+| `ventana(nombre, n)` | `nombre`: `"rect"`, `"hamming"`, `"hann"` o `"blackman"`; `n` >= 1 | ventana simétrica de `n` muestras |
+| `fir_pasabajos(fc, fs, n_coef, ventana="hamming")` | `0 < fc < fs/2` (Hz); `fs` (Hz); `n_coef` entero >= 1 | `n_coef` coeficientes, sinc enventanada con ganancia en continua 1 |
+| `fir_pasaaltos(fc, fs, n_coef, ventana="hamming")` | igual; `n_coef` **impar** | inversión espectral del pasabajos |
+| `fir_pasabanda(f1, f2, fs, n_coef, ventana="hamming")` | `0 < f1 < f2 < fs/2` | `pasabajos(f2) - pasabajos(f1)` |
+| `fir_rechazabanda(f1, f2, fs, n_coef, ventana="hamming")` | igual; `n_coef` **impar** | inversión espectral del pasabanda |
+| `respuesta_frecuencia(h, fs, n=4096)` | `h`: coeficientes; `fs` (Hz); `n` >= 2 | `(freqs, H)`: `n` frecuencias de 0 a `fs/2` (Nyquist incluido) y `H` complejo |
+| `filtrar(x, h, metodo="auto")` | `x`: señal; `h`: coeficientes; `metodo`: `"auto"`, `"directa"` o `"fft"` | señal de la longitud de `x`, con el retardo `(len(h) - 1) // 2` compensado |
+
+Los filtros pasaaltos y rechazabanda exigen longitud impar porque, con longitud par, la simetría fuerza un cero en Nyquist.
+
+### Caso aplicado C (imágenes)
+
+> Pendiente: integrantes 3 y 4 documentan aquí la interfaz de sus módulos (`caso_imagen`, `datos` y los demás que incorporen) y registran sus experimentos en `EXPERIMENTOS` de `reproducir.py`.

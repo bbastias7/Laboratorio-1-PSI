@@ -40,6 +40,25 @@ def test_ventanas_coinciden_con_numpy(n):
     np.testing.assert_array_equal(ventana("rectangular", n), np.ones(n))
 
 
+@pytest.mark.parametrize(
+    ("alias", "nombre"),
+    [("hanning", "hann"), ("boxcar", "rect"), ("rectangular", "rect"), ("HAMMING", "hamming")],
+)
+def test_alias_de_ventana_equivalen(alias, nombre):
+    np.testing.assert_array_equal(ventana(alias, 31), ventana(nombre, 31))
+    np.testing.assert_array_equal(
+        fir_pasabajos(100, FS, 31, alias), fir_pasabajos(100, FS, 31, nombre)
+    )
+
+
+def test_n_coef_flotante_con_valor_entero_equivale_al_entero():
+    np.testing.assert_array_equal(fir_pasabajos(100, FS, 21.0), fir_pasabajos(100, FS, 21))
+    np.testing.assert_array_equal(fir_pasaaltos(100, FS, np.float64(21)), fir_pasaaltos(100, FS, 21))
+    for invalido in (10.5, float("nan"), float("inf"), True):
+        with pytest.raises(TypeError):
+            fir_pasabajos(100, FS, invalido)
+
+
 def test_ventana_de_una_muestra_y_errores():
     for nombre in ("rect", "hamming", "hann", "blackman"):
         np.testing.assert_array_equal(ventana(nombre, 1), [1.0])

@@ -89,8 +89,8 @@ El resultado es real si `x` y `h` son reales, y complejo en otro caso.
 
 | Función | Argumentos | Resultado |
 |---|---|---|
-| `ventana(nombre, n)` | `nombre`: `"rect"`, `"hamming"`, `"hann"` o `"blackman"`; `n` >= 1 | ventana simétrica de `n` muestras |
-| `fir_pasabajos(fc, fs, n_coef, ventana="hamming")` | `0 < fc < fs/2` (Hz); `fs` (Hz); `n_coef` entero >= 1 | `n_coef` coeficientes, sinc enventanada con ganancia en continua 1 |
+| `ventana(nombre, n)` | `nombre`: `"rect"` (alias `"rectangular"`, `"boxcar"`), `"hamming"`, `"hann"` (alias `"hanning"`) o `"blackman"`, sin distinguir mayúsculas; `n` >= 1 | ventana simétrica de `n` muestras |
+| `fir_pasabajos(fc, fs, n_coef, ventana="hamming")` | `0 < fc < fs/2` (Hz); `fs` (Hz); `n_coef` entero >= 1 (se acepta `21.0`) | `n_coef` coeficientes, sinc enventanada con ganancia en continua 1 |
 | `fir_pasaaltos(fc, fs, n_coef, ventana="hamming")` | igual; `n_coef` **impar** | inversión espectral del pasabajos |
 | `fir_pasabanda(f1, f2, fs, n_coef, ventana="hamming")` | `0 < f1 < f2 < fs/2` | `pasabajos(f2) - pasabajos(f1)` |
 | `fir_rechazabanda(f1, f2, fs, n_coef, ventana="hamming")` | igual; `n_coef` **impar** | inversión espectral del pasabanda |

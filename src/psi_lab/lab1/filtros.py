@@ -41,7 +41,14 @@ def _validar_fs(fs):
 
 
 def _validar_n_coef(n_coef, impar=False):
-    if isinstance(n_coef, bool) or not isinstance(n_coef, (int, np.integer)):
+    if isinstance(n_coef, bool):
+        raise TypeError("n_coef debe ser un entero")
+    # Se aceptan flotantes con valor entero (p. ej. 21.0) por comodidad del usuario.
+    if isinstance(n_coef, (float, np.floating)):
+        if not (np.isfinite(n_coef) and float(n_coef).is_integer()):
+            raise TypeError("n_coef debe ser un entero")
+        n_coef = int(n_coef)
+    if not isinstance(n_coef, (int, np.integer)):
         raise TypeError("n_coef debe ser un entero")
     if n_coef < 1:
         raise ValueError("n_coef debe ser mayor o igual que 1")
@@ -60,11 +67,16 @@ def _validar_frecuencia(valor, nombre, fs):
     return valor
 
 
+# Nombres alternativos habituales (NumPy y SciPy) de las mismas ventanas.
+_ALIAS_VENTANA = {"rectangular": "rect", "boxcar": "rect", "hanning": "hann"}
+
+
 def _generar_ventana(nombre, n):
     """Genera una ventana simétrica de n muestras.
 
     Parámetros:
-        nombre: "rect" o "rectangular", "hamming", "hann" o "blackman".
+        nombre: "rect" ("rectangular", "boxcar"), "hamming", "hann" ("hanning")
+            o "blackman"; no distingue mayúsculas.
         n: Cantidad de muestras, entero mayor o igual que 1.
 
     Retorna:
@@ -73,13 +85,13 @@ def _generar_ventana(nombre, n):
     n = _validar_n_coef(n)
     if not isinstance(nombre, str):
         raise TypeError("nombre debe ser una cadena")
-    clave = nombre.strip().lower()
-    if clave not in ("rect", "rectangular", "hamming", "hann", "blackman"):
+    clave = _ALIAS_VENTANA.get(nombre.strip().lower(), nombre.strip().lower())
+    if clave not in ("rect", "hamming", "hann", "blackman"):
         raise ValueError(f"ventana desconocida: {nombre!r}")
     if n == 1:
         return np.ones(1)
     fase = 2 * np.pi * np.arange(n) / (n - 1)
-    if clave in ("rect", "rectangular"):
+    if clave == "rect":
         return np.ones(n)
     if clave == "hamming":
         return 0.54 - 0.46 * np.cos(fase)
@@ -92,7 +104,8 @@ def ventana(nombre, n):
     """Genera una ventana simétrica de n muestras (véase _generar_ventana).
 
     Parámetros:
-        nombre: "rect" o "rectangular", "hamming", "hann" o "blackman".
+        nombre: "rect" ("rectangular", "boxcar"), "hamming", "hann" ("hanning")
+            o "blackman"; no distingue mayúsculas.
         n: Cantidad de muestras, entero mayor o igual que 1.
 
     Retorna:
@@ -112,7 +125,8 @@ def fir_pasabajos(fc, fs, n_coef, ventana="hamming"):
     Parámetros:
         fc: Frecuencia de corte en Hz, con 0 < fc < fs / 2.
         fs: Frecuencia de muestreo positiva, en Hz.
-        n_coef: Cantidad de coeficientes, entero mayor o igual que 1.
+        n_coef: Cantidad de coeficientes, entero mayor o igual que 1 (se acepta
+            un flotante con valor entero, como 21.0).
         ventana: "rect", "hamming", "hann" o "blackman".
 
     Retorna:
@@ -165,7 +179,8 @@ def fir_pasabanda(f1, f2, fs, n_coef, ventana="hamming"):
         f1: Frecuencia de corte inferior en Hz.
         f2: Frecuencia de corte superior en Hz.
         fs: Frecuencia de muestreo positiva, en Hz.
-        n_coef: Cantidad de coeficientes, entero mayor o igual que 1.
+        n_coef: Cantidad de coeficientes, entero mayor o igual que 1 (se acepta
+            un flotante con valor entero, como 21.0).
         ventana: "rect", "hamming", "hann" o "blackman".
 
     Retorna:

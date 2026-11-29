@@ -14,7 +14,7 @@ src/psi_lab/lab1/
   reproducir.py                        Ejecuta todos los experimentos
 tests/lab1/unit/                       Pruebas unitarias
 tests/lab1/integration/                Pruebas de humo de los experimentos
-informe/secciones/                     Secciones del informe por integrante
+informe/lab1.pdf                       Informe final (máximo 10 páginas)
 Dockerfile, compose.yaml               Entorno reproducible
 .github/workflows/ci.yml               Integración continua
 ```

@@ -1,6 +1,7 @@
 """Spatial sampling and separable filtering for grayscale images."""
 
 from operator import index
+from .filtros import filtrar
 
 import numpy as np
 
@@ -42,7 +43,9 @@ def separable_fir(image, kernel):
 
     def filter_line(line):
         padded = np.pad(line, radius, mode="reflect")
-        return np.convolve(padded, kernel, mode="valid")
+        filtered = filtrar(padded, kernel)
+        # filtrar ya compensa el retardo. Solo retiramos el margen reflejado.
+        return filtered[radius : radius + line.size]
 
     filtered_rows = np.apply_along_axis(filter_line, axis=1, arr=image)
     return np.apply_along_axis(filter_line, axis=0, arr=filtered_rows)

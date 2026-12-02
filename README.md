@@ -101,4 +101,4 @@ Los filtros pasaaltos y rechazabanda exigen longitud impar porque, con longitud 
 
 ### Caso aplicado C (imágenes)
 
-> Pendiente: integrantes 3 y 4 documentan aquí la interfaz de sus módulos (`caso_imagen`, `datos` y los demás que incorporen) y registran sus experimentos en `EXPERIMENTOS` de `reproducir.py`.
+El experimento C5 genera `out/zone_plate.png` y `out/camera.png` con reducciones por 2 y por 4, con y sin el FIR del equipo. La [guía de muestreo espacial](docs/member-4-stage-a.md) documenta las funciones, los parámetros del filtro y los resultados.

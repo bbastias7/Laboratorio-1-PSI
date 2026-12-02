@@ -1,9 +1,10 @@
 """Spatial sampling and separable filtering for grayscale images."""
 
 from operator import index
-from .filtros import filtrar
 
 import numpy as np
+
+from .filtros import filtrar, fir_pasabajos
 
 
 def zone_plate(size):
@@ -49,3 +50,23 @@ def separable_fir(image, kernel):
 
     filtered_rows = np.apply_along_axis(filter_line, axis=1, arr=image)
     return np.apply_along_axis(filter_line, axis=0, arr=filtered_rows)
+
+
+def antialias_kernel(factor):
+    """Design a 1D Hamming FIR for integer decimation by a factor of at least 2."""
+    factor = index(factor)
+    if factor < 2:
+        raise ValueError("the decimation factor must be at least 2")
+    # Con fs=1, las frecuencias se expresan en ciclos por píxel original.
+    # Reservamos un margen de transición antes del nuevo Nyquist (0.5/factor).
+    cutoff = 0.4 / factor
+    # Al duplicar el factor se estrecha la transición y se duplica el orden.
+    taps = 20 * factor + 1
+    return fir_pasabajos(cutoff, 1.0, taps, "hamming")
+
+
+def downsample_antialiased(image, factor):
+    """Low-pass both axes before keeping the same pixel grid as downsample."""
+    kernel = antialias_kernel(factor)
+    filtered = separable_fir(image, kernel)
+    return downsample(filtered, factor)

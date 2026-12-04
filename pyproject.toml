@@ -12,12 +12,12 @@ dependencies = [
     "matplotlib",
     "scikit-image",
     "pillow",
+    "scipy",
 ]
 
 [project.optional-dependencies]
 test = [
     "pytest",
-    "scipy",
 ]
 
 [tool.setuptools.packages.find]

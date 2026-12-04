@@ -12,6 +12,7 @@ from pathlib import Path
 # Los fallos se propagan: un experimento que falla hace fallar el comando.
 EXPERIMENTOS = [
     "psi_lab.lab1.experimentos_convolucion_filtros",
+    "psi_lab.lab1.experimentos_espectral",
 ]
 
 

@@ -101,4 +101,19 @@ Los filtros pasaaltos y rechazabanda exigen longitud impar porque, con longitud 
 
 ### Caso aplicado C (imágenes)
 
+#### Integrante 3: análisis espectral y filtros notch
+
+Las imágenes son matrices 2D reales (float). Las posiciones en el espectro son `(fila, columna)` sobre el espectro **centrado** (`fftshift`); las frecuencias espaciales se dan en ciclos/píxel.
+
+| Módulo | Función | Argumentos | Resultado |
+|---|---|---|---|
+| `analisis_espectral` | `espectro_2d(imagen, propia=False)` | matriz 2D; `propia=True` usa `dft2d` | DFT 2D centrada (compleja) |
+| | `magnitud_log(F)` / `fase(F)` | espectro `F` | `log(1+\|F\|)` / fase en (−π, π] |
+| | `intercambiar_fase(img_a, img_b, propia=False)` | dos matrices del mismo tamaño | `(\|A\| con fase de B, \|B\| con fase de A)` |
+| `ruido_periodico` | `interferencia_periodica(imagen, componentes)` | `componentes`: lista de `(A, u0, v0)` en ciclos/píxel | `(imagen_con_ruido, ruido)` |
+| | `posiciones_pico(forma, u0, v0)` | tamaño y frecuencia | los dos `(fila, columna)` del espectro centrado |
+| `notch` | `detectar_picos(imagen, umbral=1.5, ...)` | matriz 2D | lista de `(fila, columna)`, uno por par simétrico |
+| | `mascara_notch(forma, picos, radio, tipo)` | `tipo`: `"ideal"` o `"gaussiano"` | máscara real en [0, 1] |
+| | `aplicar_mascara(imagen, H)` / `filtro_notch(imagen, radio, tipo)` | | imagen filtrada (y picos y máscara en `filtro_notch`) |
+
 > Pendiente: integrantes 3 y 4 documentan aquí la interfaz de sus módulos (`caso_imagen`, `datos` y los demás que incorporen) y registran sus experimentos en `EXPERIMENTOS` de `reproducir.py`.

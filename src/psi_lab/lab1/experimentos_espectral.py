@@ -1,0 +1,167 @@
+"""Figuras del análisis espectral (integrante 3)."""
+
+import matplotlib
+import numpy as np
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from skimage import color, data
+
+from psi_lab.lab1.analisis_espectral import ( espectro_2d, fase, intercambiar_fase, magnitud_log)
+
+from psi_lab.lab1.ruido_periodico import interferencia_periodica
+
+from scipy.ndimage import gaussian_filter
+from psi_lab.lab1.metrics import psnr, ssim
+from psi_lab.lab1.notch import filtro_notch
+
+from pathlib import Path
+
+def figura_intercambio_fase(ruta="out/fig_intercambio_fase.png"):
+    A = data.camera() / 255.0
+    B = color.rgb2gray(data.astronaut())
+    ab, ba = intercambiar_fase(A, B)
+
+    paneles = [
+        (A, "A: camera"),
+        (magnitud_log(espectro_2d(A)), "log|F| de A"),
+        (fase(espectro_2d(A)), "Fase de A"),
+        (B, "B: astronaut"),
+        (ab, "|A| con fase de B"),
+        (ba, "|B| con fase de A"),
+    ]
+    fig, ejes = plt.subplots(2, 3, figsize=(10, 7))
+    for eje, (imagen, titulo) in zip(ejes.ravel(), paneles):
+        eje.imshow(imagen, cmap="gray")
+        eje.set_title(titulo)
+        eje.axis("off")
+    fig.tight_layout()
+    import os
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    return ruta
+
+
+def figura_ruido_periodico(ruta="out/fig_ruido_periodico.png"):
+    import os
+    img = data.camera() / 255.0
+    n = img.shape[0]
+    comps = [(0.15, 60 / n, 40 / n), (0.10, -30 / n, 90 / n)]
+    ruidosa, _ = interferencia_periodica(img, comps)
+
+    paneles = [
+        (img, "Original"),
+        (ruidosa, "Con interferencia periódica"),
+        (magnitud_log(espectro_2d(img)), "log|F| original"),
+        (magnitud_log(espectro_2d(ruidosa)), "log|F| con interferencia"),
+    ]
+    fig, ejes = plt.subplots(2, 2, figsize=(9, 9))
+    for eje, (imagen, titulo) in zip(ejes.ravel(), paneles):
+        eje.imshow(imagen, cmap="gray")
+        eje.set_title(titulo)
+        eje.axis("off")
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    return ruta
+
+def comparar_notch_pasabajos(ruta="out/fig_notch_vs_pasabajos.png"):
+    import os
+    img = data.camera() / 255.0
+    n = img.shape[0]
+    ruidosa, _ = interferencia_periodica(
+        img, [(0.15, 60 / n, 40 / n), (0.10, -30 / n, 90 / n)])
+
+    resultados = [("Con interferencia", ruidosa)]
+    ideal, picos, _ = filtro_notch(ruidosa, radio=3, tipo="ideal")
+    gauss, _, _ = filtro_notch(ruidosa, radio=2, tipo="gaussiano")
+    resultados += [("Notch ideal", ideal), ("Notch gaussiano", gauss),
+                   ("Pasabajos gaussiano", gaussian_filter(ruidosa, 2, mode="wrap"))]
+
+    fig, ejes = plt.subplots(1, 4, figsize=(16, 4.5))
+    for eje, (titulo, im) in zip(ejes, resultados):
+        eje.imshow(im, cmap="gray", vmin=0, vmax=1)
+        eje.set_title(f"{titulo}\nPSNR {psnr(img, im):.1f} dB, SSIM {ssim(img, np.clip(im, 0, 1)):.3f}")
+        eje.axis("off")
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    print("picos detectados:", picos)
+    return ruta
+
+from psi_lab.lab1.notch import detectar_picos
+
+
+def figura_picos_detectados(ruta="out/fig_picos_detectados.png"):
+    import os
+    img = data.camera() / 255.0
+    n = img.shape[0]
+    ruidosa, _ = interferencia_periodica(
+        img, [(0.15, 60 / n, 40 / n), (0.10, -30 / n, 90 / n)])
+    picos = detectar_picos(ruidosa)
+    cy = cx = n // 2
+
+    fig, eje = plt.subplots(figsize=(6, 6))
+    eje.imshow(magnitud_log(espectro_2d(ruidosa)), cmap="gray")
+    for r, c in picos:
+        for rr, cc in [(r, c), (2 * cy - r, 2 * cx - c)]:
+            eje.scatter(cc, rr, s=400, facecolors="none", edgecolors="red")
+    eje.set_title("Picos detectados (y sus simétricos)")
+    eje.axis("off")
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    return ruta
+
+from psi_lab.lab1.notch import mascara_notch, aplicar_mascara
+
+
+def barrido_radio(ruta="out/fig_barrido_radio.png"):
+    import os
+    img = data.camera() / 255.0
+    n = img.shape[0]
+    radios = [1, 2, 3, 5, 8, 12]
+    casos = {
+        "frecuencia entera": [(0.15, 60 / n, 40 / n), (0.10, -30 / n, 90 / n)],
+        "frecuencia no entera": [(0.15, 60.4 / n, 40.3 / n),
+                                 (0.10, -30.5 / n, 90.2 / n)],
+    }
+    fig, ejes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    for eje, (nombre, comps) in zip(ejes, casos.items()):
+        ruidosa, _ = interferencia_periodica(img, comps)
+        picos = detectar_picos(ruidosa)
+        for tipo in ("ideal", "gaussiano"):
+            valores = [psnr(img, aplicar_mascara(
+                ruidosa, mascara_notch(img.shape, picos, r, tipo))) for r in radios]
+            eje.plot(radios, valores, "o-", label=f"notch {tipo}")
+        mejor_pb = max(psnr(img, gaussian_filter(ruidosa, s, mode="wrap"))
+                       for s in (1, 2, 3, 5))
+        eje.axhline(mejor_pb, color="gray", linestyle="--", label="mejor pasabajos")
+        eje.set_title(nombre)
+        eje.set_xlabel("radio / σ del notch [bins]")
+        eje.grid(alpha=0.3)
+    ejes[0].set_ylabel("PSNR [dB]")
+    ejes[0].legend()
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    return ruta
+
+def ejecutar(salida):
+    """Genera las figuras del integrante 3 en el directorio `salida`."""
+    salida = Path(salida)
+    return [
+        figura_intercambio_fase(salida / "fig_intercambio_fase.png"),
+        figura_ruido_periodico(salida / "fig_ruido_periodico.png"),
+        figura_picos_detectados(salida / "fig_picos_detectados.png"),
+        comparar_notch_pasabajos(salida / "fig_notch_vs_pasabajos.png"),
+        barrido_radio(salida / "fig_barrido_radio.png"),
+    ]
+
+
+if __name__ == "__main__":
+    for ruta in ejecutar(Path("out")):
+        print(ruta)

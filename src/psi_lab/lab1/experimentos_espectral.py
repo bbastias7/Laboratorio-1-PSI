@@ -14,6 +14,8 @@ from scipy.ndimage import gaussian_filter
 from psi_lab.lab1.metrics import psnr, ssim
 from psi_lab.lab1.notch import filtro_notch
 
+from pathlib import Path
+
 def figura_intercambio_fase(ruta="out/fig_intercambio_fase.png"):
     A = data.camera() / 255.0
     B = color.rgb2gray(data.astronaut())
@@ -148,9 +150,18 @@ def barrido_radio(ruta="out/fig_barrido_radio.png"):
     plt.close(fig)
     return ruta
 
+def ejecutar(salida):
+    """Genera las figuras del integrante 3 en el directorio `salida`."""
+    salida = Path(salida)
+    return [
+        figura_intercambio_fase(salida / "fig_intercambio_fase.png"),
+        figura_ruido_periodico(salida / "fig_ruido_periodico.png"),
+        figura_picos_detectados(salida / "fig_picos_detectados.png"),
+        comparar_notch_pasabajos(salida / "fig_notch_vs_pasabajos.png"),
+        barrido_radio(salida / "fig_barrido_radio.png"),
+    ]
+
+
 if __name__ == "__main__":
-    print(figura_intercambio_fase())
-    print(figura_ruido_periodico())
-    print(comparar_notch_pasabajos())
-    print(barrido_radio())
-    print(figura_picos_detectados())
+    for ruta in ejecutar(Path("out")):
+        print(ruta)

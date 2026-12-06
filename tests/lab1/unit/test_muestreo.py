@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from psi_lab.lab1.dft import espectro
 from psi_lab.lab1.muestreo import frecuencia_alias, muestrear
 
 
@@ -54,3 +55,47 @@ def test_muestrear_rechaza_parametros_invalidos(fs, duracion):
 def test_frecuencia_alias_rechaza_parametros_invalidos(f, fs):
     with pytest.raises(ValueError):
         frecuencia_alias(f, fs)
+
+
+@pytest.mark.parametrize(
+    ("minimo", "maximo", "signo"),
+    [
+        pytest.param(0, 1, 1, id="debajo-de-nyquist"),
+        pytest.param(1, 2, -1, id="entre-nyquist-y-fs"),
+        pytest.param(3, 12, 1, id="varios-multiplos-por-arriba"),
+        pytest.param(3, 12, -1, id="varios-multiplos-por-debajo"),
+    ],
+)
+def test_pico_espectral_coincide_con_alias_para_frecuencias_aleatorias(minimo, maximo, signo):
+    rng = np.random.default_rng(13318)
+    for _ in range(12):
+        fs = rng.uniform(20, 200)
+        cantidad = rng.integers(16, 65)
+        k = rng.integers(1, (cantidad + 1) // 2)
+        vueltas = rng.integers(minimo, maximo)
+        # El tono completa vueltas*N ± k ciclos en N muestras. Su alias
+        # cae en un bin interior y el pico se puede medir sin fuga de rejilla.
+        f = (vueltas + signo * k / cantidad) * fs
+        _, x = muestrear(lambda t: np.cos(2 * np.pi * f * t), fs, cantidad / fs)
+
+        freqs, amp = espectro(x, fs, ventana="rect")
+
+        # 1e-12 Hz cubre el redondeo del módulo y de la rejilla. El menor
+        # paso entre bins de estos casos es 20/64 Hz.
+        np.testing.assert_allclose(
+            freqs[np.argmax(amp)], frecuencia_alias(f, fs), rtol=0, atol=1e-12
+        )
+
+
+@pytest.mark.parametrize("multiplo", [0, 0.5, 7, 7.5])
+def test_pico_espectral_coincide_con_alias_en_dc_y_nyquist(multiplo):
+    fs = 64
+    f = multiplo * fs
+    # El coseno de fase cero da muestras constantes o alternantes no nulas.
+    _, x = muestrear(lambda t: np.cos(2 * np.pi * f * t), fs, 0.5)
+
+    freqs, amp = espectro(x, fs, ventana="rect")
+
+    pico = np.argmax(amp)
+    assert freqs[pico] == frecuencia_alias(f, fs)
+    assert amp[pico] == pytest.approx(1, rel=1e-12, abs=1e-12)

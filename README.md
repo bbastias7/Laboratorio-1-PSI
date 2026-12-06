@@ -1,6 +1,6 @@
 # Laboratorio 1 · Procesamiento de Señales e Imágenes
 
-Implementación del Laboratorio 1 (opción C, imágenes): muestreo, DFT, convolución, filtros FIR por ventana y un caso aplicado sobre imágenes. La parte común usa únicamente NumPy; `np.fft` y `scipy.signal` aparecen solo en las pruebas como referencia.
+Implementación del Laboratorio 1 (opción C, imágenes): muestreo, DFT, convolución, filtros FIR por ventana y un caso aplicado sobre imágenes. La parte común usa únicamente NumPy para el cálculo. `np.fft` y `scipy.signal` se usan como referencia en las pruebas. El benchmark de la Tarea 2.2 también usa `np.fft.fft` como referencia de tiempo.
 
 ## Estructura
 
@@ -10,6 +10,8 @@ src/psi_lab/lab1/
   dft.py                               Tarea 2: DFT/IDFT 1D y 2D por definición
   convolucion.py                       Tarea 3: convolución directa y por FFT radix-2
   filtros.py                           Tarea 4: filtros FIR por ventana
+  experimentos_muestreo.py             Figura y tabla de la Tarea 1
+  experimentos_dft.py                  Figuras y tablas de la Tarea 2
   experimentos_convolucion_filtros.py  Figuras y tablas de las Tareas 3 y 4
   reproducir.py                        Ejecuta todos los experimentos
 tests/lab1/unit/                       Pruebas unitarias
@@ -37,6 +39,13 @@ Para generar figuras y tablas:
 ```bash
 python -m psi_lab.lab1.reproducir --salida out
 ```
+
+El comando llama a `ejecutar(salida: Path)` de cada módulo registrado y muestra las rutas generadas. Puedes seleccionar otro directorio con `--salida`.
+
+| Módulo | Archivos generados |
+|---|---|
+| `experimentos_muestreo` | `t1_aliasing.csv` y `t1_aliasing.png` |
+| `experimentos_dft` | Un CSV y un PNG por experimento (`t2_benchmark_dft_fft`, `t2_resolucion`, `t2_zero_padding` y `t2_fuga_ventanas`), más `t2_benchmark_pendientes.csv` |
 
 ## Docker
 
@@ -71,6 +80,7 @@ Todas las funciones validan sus entradas: vectores unidimensionales no vacíos, 
 |---|---|---|
 | `dft(x)` | vector de N muestras | N coeficientes complejos, `k = 0..N-1` |
 | `idft(X)` | vector de N coeficientes | N muestras complejas (normalización 1/N) |
+| `espectro(x, fs, ventana="rect", nfft=None)` | vector real de N muestras, `fs` > 0 (Hz), ventana `"rect"`, `"hann"` o `"hamming"`, longitud de DFT `nfft` entera ≥ N (por defecto N) | `(freqs, amp)`: vectores de longitud `M // 2 + 1` para una DFT de M puntos, con frecuencias en Hz y amplitudes lineales |
 | `dft2d(imagen)` | matriz no vacía | matriz compleja de igual forma, frecuencia cero en `[0, 0]` |
 | `idft2d(F)` | matriz de coeficientes | matriz compleja de igual forma |
 
@@ -116,4 +126,8 @@ Las imágenes son matrices 2D reales (float). Las posiciones en el espectro son 
 | | `mascara_notch(forma, picos, radio, tipo)` | `tipo`: `"ideal"` o `"gaussiano"` | máscara real en [0, 1] |
 | | `aplicar_mascara(imagen, H)` / `filtro_notch(imagen, radio, tipo)` | | imagen filtrada (y picos y máscara en `filtro_notch`) |
 
-> Pendiente: integrantes 3 y 4 documentan aquí la interfaz de sus módulos (`caso_imagen`, `datos` y los demás que incorporen) y registran sus experimentos en `EXPERIMENTOS` de `reproducir.py`.
+#### Integrante 4
+
+El servicio `lab1` reproduce la [sección de resultados del integrante 4](informe/seccion-integrante-4.md) mediante los experimentos de restauración y muestreo. En `restoration_evaluation`, `benchmark_restorations(reference, components)` recibe una imagen gris de rango nominal 1 y tonos `(amplitud, u, v)` en ciclos por píxel. Devuelve método, PSNR en dB y SSIM. `run_restoration_evaluation(output_dir)` guarda la tabla C3, la figura del caso real y la medición de energía C4. Para obtener la fotografía por primera vez se requiere conexión; las ejecuciones posteriores reutilizan la copia verificada de `data/`.
+
+El experimento C5 genera `out/zone_plate.png` y `out/camera.png` con reducciones por 2 y por 4, con y sin el FIR del equipo. La [guía de muestreo espacial](docs/member-4-stage-a.md) documenta las funciones, los parámetros del filtro y los resultados.

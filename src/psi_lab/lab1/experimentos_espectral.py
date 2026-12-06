@@ -84,7 +84,8 @@ def comparar_notch_pasabajos(ruta="out/fig_notch_vs_pasabajos.png"):
     fig, ejes = plt.subplots(1, 4, figsize=(16, 4.5))
     for eje, (titulo, im) in zip(ejes, resultados):
         eje.imshow(im, cmap="gray", vmin=0, vmax=1)
-        eje.set_title(f"{titulo}\nPSNR {psnr(img, im):.1f} dB, SSIM {ssim(img, np.clip(im, 0, 1)):.3f}")
+        # Ambas métricas usan la misma salida sin recorte que la tabla del caso C3.
+        eje.set_title(f"{titulo}\nPSNR {psnr(img, im):.1f} dB, SSIM {ssim(img, im):.3f}")
         eje.axis("off")
     fig.tight_layout()
     os.makedirs(os.path.dirname(ruta), exist_ok=True)

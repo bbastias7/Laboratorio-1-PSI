@@ -11,6 +11,8 @@ from pathlib import Path
 # exponer ejecutar(salida: Path), que escribe sus resultados en ese directorio.
 # Los fallos se propagan: un experimento que falla hace fallar el comando.
 EXPERIMENTOS = [
+    "psi_lab.lab1.experimentos_muestreo",
+    "psi_lab.lab1.experimentos_dft",
     "psi_lab.lab1.experimentos_convolucion_filtros",
     "psi_lab.lab1.experimentos_espectral",
     "psi_lab.lab1.sampling_experiment",

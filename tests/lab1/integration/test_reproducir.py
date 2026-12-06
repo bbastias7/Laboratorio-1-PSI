@@ -28,6 +28,11 @@ ESPERADOS = [
     "fig_picos_detectados.png",
     "fig_notch_vs_pasabajos.png",
     "fig_barrido_radio.png",
+    "zone_plate.png",
+    "camera.png",
+    "c3_restoration_metrics.csv",
+    "c4_real_restoration.png",
+    "c4_spectral_energy.csv",
 ]
 
 

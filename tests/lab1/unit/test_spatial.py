@@ -1,7 +1,17 @@
 import numpy as np
 import pytest
 
-from psi_lab.lab1.spatial import downsample, separable_fir, zone_plate
+from psi_lab.lab1.filtros import respuesta_frecuencia
+from psi_lab.lab1.spatial import antialias_kernel, downsample, separable_fir, zone_plate
+
+
+@pytest.mark.parametrize("factor", [2, 4])
+def test_antialias_kernel_meets_the_passband_and_stopband_targets(factor):
+    kernel = antialias_kernel(factor)
+    frequencies, response = respuesta_frecuencia(kernel, 1.0, n=8193)
+    gain = np.abs(response)
+    np.testing.assert_allclose(gain[frequencies <= 0.3 / factor], 1.0, atol=0.005)
+    assert gain[frequencies >= 0.5 / factor].max() < 10 ** (-50 / 20)
 
 
 @pytest.mark.parametrize("size", [16, 17])

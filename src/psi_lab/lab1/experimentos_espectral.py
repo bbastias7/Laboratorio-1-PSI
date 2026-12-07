@@ -153,8 +153,10 @@ def barrido_radio(ruta="out/fig_barrido_radio.png"):
     plt.close(fig)
     return ruta
 
-def ejecutar(salida):
-    """Genera las figuras del integrante 3 en el directorio `salida`."""
+def ejecutar(salida, rapido=False):
+    """
+    Con rapido=True reduce el barrido del umbral
+    """
     salida = Path(salida)
     return [
         figura_intercambio_fase(salida / "fig_intercambio_fase.png"),
@@ -162,15 +164,14 @@ def ejecutar(salida):
         figura_picos_detectados(salida / "fig_picos_detectados.png"),
         comparar_notch_pasabajos(salida / "fig_notch_vs_pasabajos.png"),
         barrido_radio(salida / "fig_barrido_radio.png"),
-        barrido_umbral(salida / "fig_barrido_umbral.png"),
+        barrido_umbral(salida / "fig_barrido_umbral.png", rapido=rapido),
         figura_limitaciones(salida / "fig_limitaciones.png"),
     ]
-
-def barrido_umbral(ruta="out/fig_barrido_umbral.png"):
+def barrido_umbral(ruta="out/fig_barrido_umbral.png", rapido=False):
     import os
     n = 512
-    umbrales = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]
-    amplitudes = [0.005, 0.01, 0.02, 0.05]
+    umbrales = [1, 1.5, 3] if rapido else [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]
+    amplitudes = [0.02] if rapido else [0.005, 0.01, 0.02, 0.05]
     frecs = [(60 / n, 40 / n), (-30 / n, 90 / n)]
     esperados = set()
     for u0, v0 in frecs:

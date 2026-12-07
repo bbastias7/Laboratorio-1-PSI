@@ -1,6 +1,12 @@
 from functools import partial
 
 from psi_lab.lab1 import experimentos_convolucion_filtros, experimentos_dft, reproducir
+from psi_lab.lab1 import (
+    experimentos_convolucion_filtros,
+    experimentos_dft,
+    experimentos_espectral,
+    reproducir,
+)
 
 ESPERADOS = [
     "t1_aliasing.csv",
@@ -28,6 +34,8 @@ ESPERADOS = [
     "fig_picos_detectados.png",
     "fig_notch_vs_pasabajos.png",
     "fig_barrido_radio.png",
+    "fig_barrido_umbral.png",
+    "fig_limitaciones.png",
     "zone_plate.png",
     "camera.png",
     "c3_restoration_metrics.csv",
@@ -47,6 +55,11 @@ def test_reproducir_genera_los_archivos_sin_colisiones(tmp_path, monkeypatch, ca
         experimentos_dft,
         "experimento_benchmark",
         partial(experimentos_dft.experimento_benchmark, tamanos=(16, 32, 64), lotes=3),
+    )
+    monkeypatch.setattr(
+        experimentos_espectral,
+        "ejecutar",
+        partial(experimentos_espectral.ejecutar, rapido=True),
     )
 
     assert reproducir.main(["--salida", str(salida)]) == 0

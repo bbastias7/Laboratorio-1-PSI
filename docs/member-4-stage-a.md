@@ -71,8 +71,8 @@ decimation. Prefiltering smooths the legs and removes fine grass texture.
 It cannot recover detail above the new
 Nyquist limit. Each pair shows the same field of view and grayscale range.
 
-For C4, the next step is to apply member 3's notch filter to
-`load_periodic_photo()`.
+The integrated C3/C4 evaluation and C5 findings are documented in the
+[report section](../informe/seccion-integrante-4.md).
 
 The C4 image comes from the OpenCV 4.5.5 tutorial. The download URL is pinned
 in `datos.py`. [OpenCV, Periodic Noise Removing Filter](https://docs.opencv.org/4.5.5/d2/d0b/tutorial_periodic_noise_removing_filter.html)

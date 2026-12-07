@@ -118,4 +118,6 @@ Las imágenes son matrices 2D reales (float). Las posiciones en el espectro son 
 
 #### Integrante 4
 
+El servicio `lab1` reproduce la [sección de resultados del integrante 4](informe/seccion-integrante-4.md) mediante los experimentos de restauración y muestreo. En `restoration_evaluation`, `benchmark_restorations(reference, components)` recibe una imagen gris de rango nominal 1 y tonos `(amplitud, u, v)` en ciclos por píxel. Devuelve método, PSNR en dB y SSIM. `run_restoration_evaluation(output_dir)` guarda la tabla C3, la figura del caso real y la medición de energía C4. Para obtener la fotografía por primera vez se requiere conexión; las ejecuciones posteriores reutilizan la copia verificada de `data/`.
+
 El experimento C5 genera `out/zone_plate.png` y `out/camera.png` con reducciones por 2 y por 4, con y sin el FIR del equipo. La [guía de muestreo espacial](docs/member-4-stage-a.md) documenta las funciones, los parámetros del filtro y los resultados.

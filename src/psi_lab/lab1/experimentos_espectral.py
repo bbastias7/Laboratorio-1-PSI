@@ -14,6 +14,8 @@ from scipy.ndimage import gaussian_filter
 from psi_lab.lab1.metrics import psnr, ssim
 from psi_lab.lab1.notch import filtro_notch
 
+from psi_lab.lab1.ruido_periodico import posiciones_pico
+
 from pathlib import Path
 
 def figura_intercambio_fase(ruta="out/fig_intercambio_fase.png"):
@@ -151,8 +153,10 @@ def barrido_radio(ruta="out/fig_barrido_radio.png"):
     plt.close(fig)
     return ruta
 
-def ejecutar(salida):
-    """Genera las figuras del integrante 3 en el directorio `salida`."""
+def ejecutar(salida, rapido=False):
+    """
+    Con rapido=True reduce el barrido del umbral
+    """
     salida = Path(salida)
     return [
         figura_intercambio_fase(salida / "fig_intercambio_fase.png"),
@@ -160,8 +164,74 @@ def ejecutar(salida):
         figura_picos_detectados(salida / "fig_picos_detectados.png"),
         comparar_notch_pasabajos(salida / "fig_notch_vs_pasabajos.png"),
         barrido_radio(salida / "fig_barrido_radio.png"),
+        barrido_umbral(salida / "fig_barrido_umbral.png", rapido=rapido),
+        figura_limitaciones(salida / "fig_limitaciones.png"),
     ]
+def barrido_umbral(ruta="out/fig_barrido_umbral.png", rapido=False):
+    import os
+    n = 512
+    umbrales = [1, 1.5, 3] if rapido else [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]
+    amplitudes = [0.02] if rapido else [0.005, 0.01, 0.02, 0.05]
+    frecs = [(60 / n, 40 / n), (-30 / n, 90 / n)]
+    esperados = set()
+    for u0, v0 in frecs:
+        esperados |= set(posiciones_pico((n, n), u0, v0))
 
+    imagenes = {"camera": data.camera() / 255.0,
+                "astronaut": color.rgb2gray(data.astronaut())}
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+
+    for nombre, img in imagenes.items():
+        falsos = [len(detectar_picos(img, umbral=u)) for u in umbrales]
+        ax1.plot(umbrales, falsos, "o-", label=nombre)
+    ax1.set_yscale("symlog")
+    ax1.set_title("Falsos positivos en imagen limpia")
+    ax1.set_xlabel("umbral"); ax1.set_ylabel("picos detectados")
+    ax1.axvline(1.5, color="gray", linestyle="--")
+    ax1.legend(); ax1.grid(alpha=0.3)
+
+    img = imagenes["camera"]
+    for A in amplitudes:
+        ruidosa, _ = interferencia_periodica(img, [(A, *f) for f in frecs])
+        ok = [sum(p in esperados for p in detectar_picos(ruidosa, umbral=u))
+              for u in umbrales]
+        ax2.plot(umbrales, ok, "o-", label=f"A = {A}")
+    ax2.set_title("Picos reales detectados (de 2), camera")
+    ax2.set_xlabel("umbral"); ax2.set_ylabel("detectados")
+    ax2.axvline(1.5, color="gray", linestyle="--")
+    ax2.legend(); ax2.grid(alpha=0.3)
+
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    return ruta
+
+def figura_limitaciones(ruta="out/fig_limitaciones.png"):
+    import os
+    img = data.camera() / 255.0
+    n = img.shape[0]
+    ruidosa, _ = interferencia_periodica(
+        img, [(0.15, 60 / n, 40 / n), (0.10, -30 / n, 90 / n)])
+    picos = detectar_picos(ruidosa)
+
+    casos = [("ideal", 2, "ideal, r = 2"),
+             ("ideal", 17, "ideal, r = 17"),
+             ("gaussiano", 12, "gaussiano, σ = 12 (misma área)")]
+    fig, ejes = plt.subplots(2, 3, figsize=(13, 8.5))
+    for j, (tipo, radio, titulo) in enumerate(casos):
+        salida = aplicar_mascara(
+            ruidosa, mascara_notch(img.shape, picos, radio, tipo))
+        ejes[0, j].imshow(np.clip(salida, 0, 1), cmap="gray", vmin=0, vmax=1)
+        ejes[0, j].set_title(f"{titulo}\nPSNR {psnr(img, np.clip(salida, 0, 1)):.1f} dB")
+        ejes[1, j].imshow(salida - img, cmap="gray", vmin=-0.05, vmax=0.05)
+        ejes[1, j].set_title("error (escala ±0,05)")
+        ejes[0, j].axis("off"); ejes[1, j].axis("off")
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fig.savefig(ruta, dpi=150)
+    plt.close(fig)
+    return ruta
 
 if __name__ == "__main__":
     for ruta in ejecutar(Path("out")):

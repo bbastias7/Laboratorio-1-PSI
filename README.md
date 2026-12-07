@@ -116,4 +116,6 @@ Las imágenes son matrices 2D reales (float). Las posiciones en el espectro son 
 | | `mascara_notch(forma, picos, radio, tipo)` | `tipo`: `"ideal"` o `"gaussiano"` | máscara real en [0, 1] |
 | | `aplicar_mascara(imagen, H)` / `filtro_notch(imagen, radio, tipo)` | | imagen filtrada (y picos y máscara en `filtro_notch`) |
 
-> Pendiente: integrantes 3 y 4 documentan aquí la interfaz de sus módulos (`caso_imagen`, `datos` y los demás que incorporen) y registran sus experimentos en `EXPERIMENTOS` de `reproducir.py`.
+#### Integrante 4
+
+El experimento C5 genera `out/zone_plate.png` y `out/camera.png` con reducciones por 2 y por 4, con y sin el FIR del equipo. La [guía de muestreo espacial](docs/member-4-stage-a.md) documenta las funciones, los parámetros del filtro y los resultados.

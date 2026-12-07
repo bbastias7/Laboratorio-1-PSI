@@ -13,6 +13,7 @@ from pathlib import Path
 EXPERIMENTOS = [
     "psi_lab.lab1.experimentos_convolucion_filtros",
     "psi_lab.lab1.experimentos_espectral",
+    "psi_lab.lab1.sampling_experiment",
 ]
 
 

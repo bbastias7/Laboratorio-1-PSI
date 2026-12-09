@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib.figure import Figure
-from scipy.ndimage import gaussian_filter
+from .pasabajos_espacial import pasabajos_gaussiano
 
 from .analisis_espectral import espectro_2d, magnitud_log
 from .datos import load_periodic_photo, load_sampling_photo
@@ -23,7 +23,7 @@ def benchmark_restorations(reference, components):
     for label, kind, radius in (("Ideal notch", "ideal", 3), ("Gaussian notch", "gaussiano", 2)):
         mask = mascara_notch(noisy.shape, peaks, radius, kind)
         images[label] = aplicar_mascara(noisy, mask)
-    images["Gaussian low-pass"] = gaussian_filter(noisy, 2, mode="wrap")
+    images["Gaussian low-pass"] = pasabajos_gaussiano(noisy, 2)
     return [(label, psnr(reference, image), ssim(reference, image)) for label, image in images.items()]
 
 

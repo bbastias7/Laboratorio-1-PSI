@@ -10,7 +10,7 @@ from psi_lab.lab1.analisis_espectral import ( espectro_2d, fase, intercambiar_fa
 
 from psi_lab.lab1.ruido_periodico import interferencia_periodica
 
-from scipy.ndimage import gaussian_filter
+from psi_lab.lab1.pasabajos_espacial import pasabajos_gaussiano
 from psi_lab.lab1.metrics import psnr, ssim
 from psi_lab.lab1.notch import filtro_notch
 
@@ -79,7 +79,7 @@ def comparar_notch_pasabajos(ruta="out/fig_notch_vs_pasabajos.png"):
     ideal, picos, _ = filtro_notch(ruidosa, radio=3, tipo="ideal")
     gauss, _, _ = filtro_notch(ruidosa, radio=2, tipo="gaussiano")
     resultados += [("Notch ideal", ideal), ("Notch gaussiano", gauss),
-                   ("Pasabajos gaussiano", gaussian_filter(ruidosa, 2, mode="wrap"))]
+                   ("Pasabajos gaussiano", pasabajos_gaussiano(ruidosa, 2))]
 
     fig, ejes = plt.subplots(1, 4, figsize=(16, 4.5))
     for eje, (titulo, im) in zip(ejes, resultados):
@@ -139,7 +139,7 @@ def barrido_radio(ruta="out/fig_barrido_radio.png"):
             valores = [psnr(img, aplicar_mascara(
                 ruidosa, mascara_notch(img.shape, picos, r, tipo))) for r in radios]
             eje.plot(radios, valores, "o-", label=f"notch {tipo}")
-        mejor_pb = max(psnr(img, gaussian_filter(ruidosa, s, mode="wrap"))
+        mejor_pb = max(psnr(img, pasabajos_gaussiano(ruidosa, s))
                        for s in (1, 2, 3, 5))
         eje.axhline(mejor_pb, color="gray", linestyle="--", label="mejor pasabajos")
         eje.set_title(nombre)
